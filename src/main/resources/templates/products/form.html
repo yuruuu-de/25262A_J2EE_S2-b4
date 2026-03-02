@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="${mode == 'edit' ? 'Edit Product' : 'Create Product'}">Product</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container">
+        <a class="navbar-brand" th:href="@{/}">Home</a>
+        <div class="collapse navbar-collapse show">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <a class="nav-link" th:href="@{/products}">Products</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h4 class="m-0" th:text="${mode == 'edit' ? 'Edit Product' : 'Create New Product'}"></h4>
+        <a class="btn btn-outline-secondary" th:href="@{/products}">Back</a>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <form
+            th:object="${productForm}"
+            th:action="${mode == 'edit'} ? @{|/products/${productId}/edit|} : @{/products/create}"
+            method="post"
+            enctype="multipart/form-data"
+            class="row g-3"
+          >
+            <div class="col-md-6">
+              <label class="form-label">Code</label>
+              <input
+                class="form-control"
+                th:field="*{code}"
+                th:classappend="${#fields.hasErrors('code')} ? 'is-invalid' : ''"
+              />
+              <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Price</label>
+              <input
+                class="form-control"
+                type="number"
+                min="1"
+                max="9999999"
+                th:field="*{price}"
+                th:classappend="${#fields.hasErrors('price')} ? 'is-invalid' : ''"
+              />
+              <div class="invalid-feedback" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Name</label>
+              <input
+                class="form-control"
+                th:field="*{name}"
+                th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''"
+              />
+              <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Image</label>
+              <input
+                class="form-control"
+                type="file"
+                accept="image/*"
+                th:field="*{image}"
+                th:classappend="${#fields.hasErrors('image')} ? 'is-invalid' : ''"
+              />
+              <div class="invalid-feedback" th:if="${#fields.hasErrors('image')}" th:errors="*{image}"></div>
+              <div class="form-text" th:if="${mode == 'edit'}">Bỏ trống nếu không đổi hình.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Category</label>
+              <select
+                class="form-select"
+                th:field="*{categoryId}"
+                th:classappend="${#fields.hasErrors('categoryId')} ? 'is-invalid' : ''"
+              >
+                <option value="" disabled th:selected="${productForm.categoryId == null}">-- Chọn --</option>
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+              </select>
+              <div
+                class="invalid-feedback"
+                th:if="${#fields.hasErrors('categoryId')}"
+                th:errors="*{categoryId}"
+              ></div>
+            </div>
+
+            <div class="col-12" th:if="${mode == 'edit' and not #strings.isEmpty(existingImage)}">
+              <label class="form-label d-block">Current image</label>
+              <img
+                th:src="@{'/uploads/' + ${existingImage}}"
+                alt="existing"
+                style="width: 220px; height: 140px; object-fit: cover"
+                class="rounded border"
+              />
+            </div>
+
+            <div class="col-12 d-flex gap-2">
+              <button class="btn btn-success" type="submit" th:text="${mode == 'edit' ? 'Save' : 'Add Product'}"></button>
+              <a class="btn btn-outline-secondary" th:href="@{/products}">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
+
